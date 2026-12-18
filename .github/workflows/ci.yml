@@ -1,0 +1,44 @@
+# Workflow name, shown in the GitHub Actions tab
+name: CI
+
+# When to run: on every push to main and on every pull request
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest # GitHub provides a temporary Linux machine
+    defaults:
+      run:
+        working-directory: backend # all run commands execute inside backend/
+    env:
+      # Fake URL: Prisma needs the variable to exist, but nothing connects to it
+      DATABASE_URL: postgresql://devflow:ci_password@localhost:5432/devflow
+    steps:
+      - uses: actions/checkout@v4 # download the repository code
+      - uses: actions/setup-node@v4 # install Node.js
+        with:
+          node-version: 24
+          cache: npm # cache downloaded packages between runs
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci # clean install, strictly follows package-lock.json
+      - run: npx prisma generate # src/generated is not in Git, so generate it
+      - run: npm run lint # check code quality
+      - run: npm run build # compile the project
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      -
