@@ -8,8 +8,8 @@ import { HealthModule } from './health/health.module'; // NAUJA
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }), // skaito .env
-    PrismaModule,                              // ryšys su DB
-    HealthModule,                              // NAUJA: /health
+    PrismaModule, // ryšys su DB
+    HealthModule, // NAUJA: /health
   ],
   controllers: [AppController],
   providers: [AppService],
